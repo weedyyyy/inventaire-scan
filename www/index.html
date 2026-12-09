@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12324a">
+<meta name="robots" content="noindex,nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Inventaire ALSCIF</title>
+<style>
+:root{--ink:#17283a;--mute:#5b6b7b;--line:#dce5ed;--navy:#12324a;--ok:#087b50;--okbg:#e3f6ec;--bad:#b42318;--badbg:#fdecea;--warn:#8a5300;--warnbg:#fff3dc;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#f1f5f9}
+body{margin:0;background:#f1f5f9;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--navy);color:#fff;padding:calc(12px + var(--st)) 14px 12px}
+header div{max-width:820px;margin:auto}
+header small{color:#b9d5e5;letter-spacing:.04em;font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{margin:2px 0 0;font-size:21px}
+main{max-width:820px;margin:auto;padding:10px 12px calc(40px + var(--sb))}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.stat small{color:var(--mute);font-size:12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.c-ok{color:var(--ok)}.c-bad{color:var(--bad)}
+progress{width:100%;height:10px;margin:8px 0 0;accent-color:var(--ok)}
+.bar{position:sticky;top:0;z-index:5;background:#f1f5f9;padding:8px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px}
+input,button{font:inherit;border-radius:10px;border:1px solid #cbd5e1;padding:11px 12px;color:inherit;background:#fff}
+input{min-width:0}
+button{cursor:pointer;font-weight:650;color:var(--navy);touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #38bdf8;outline-offset:1px}
+button:disabled{opacity:.5}
+.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.green{background:var(--ok);color:#fff;border-color:var(--ok)}
+#code{flex:1;font-size:20px;font-weight:700;letter-spacing:.5px}
+#scan{white-space:nowrap}
+.place{margin-top:6px;align-items:center}
+.place label{font-size:13px;color:var(--mute);white-space:nowrap}
+#place{flex:1;font-size:14px;padding:8px 10px}
+#cam{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:42vh;width:100%}
+#cam[hidden]{display:none}
+#cam video{width:100%;height:100%;object-fit:cover;display:block}
+.guide{position:absolute;left:5%;right:5%;top:28%;bottom:28%;border:3px solid rgba(255,255,255,.9);border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.guide::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ef4444}
+#cam .camtools{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#cam .camtools button{padding:8px 11px;background:rgba(255,255,255,.92)}
+#camMsg{position:absolute;left:10px;top:8px;right:10px;color:#fff;font-size:13px;text-shadow:0 1px 2px #000}
+#result{margin-top:8px;border-radius:12px;padding:9px 12px;display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:#fff}
+#result[hidden]{display:none}
+#result .rt{flex:1;min-width:0}
+#result .rt b{display:block;font-size:17px}
+#result .rt small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#result.ok{background:var(--okbg);border-color:#9fd9bd}#result.ok .rt b{color:var(--ok)}
+#result.dup{background:var(--warnbg);border-color:#f3cd85}#result.dup .rt b{color:var(--warn)}
+#result.miss{background:var(--badbg);border-color:#f2b8b0}#result.miss .rt b{color:var(--bad)}
+#undo{padding:8px 10px;font-size:14px}
+.num{flex:none;min-width:56px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px 6px;line-height:1.15}
+.num small{display:block;font-size:11px;color:var(--mute);white-space:nowrap}
+.num b{display:block;font-size:24px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+#result .num{min-width:70px;border-width:2px}
+#result .num b{font-size:32px}
+#result .num[hidden]{display:none}
+.grow{flex:1;min-width:0}
+.flash{animation:fl .3s ease-out}
+@keyframes fl{from{transform:scale(1.025)}to{transform:none}}
+.tabs{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.tabs button{padding:8px 12px;font-size:14px;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs span{opacity:.75;font-weight:500}
+#count{color:var(--mute);font-size:13px;margin:10px 2px 4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.card.found{border-left:5px solid var(--ok);background:#f6fffa}
+.card.miss{border-left:5px solid var(--bad)}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lbl{font-size:12px;color:var(--mute)}
+.bc{font-size:24px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nm{font-weight:650;margin:6px 0 2px}
+.meta{font-size:13px;color:var(--mute)}
+.when{display:block;color:var(--ok);font-size:13px;font-weight:600}
+.chk{background:var(--ok);color:#fff;border:0;min-width:118px;min-height:46px}
+.found .chk{background:#d5f3e3;color:#08603d}
+.chk.del{background:#fff;color:var(--bad);border:1px solid #f2b8b0}
+details{margin-top:8px}
+summary{cursor:pointer;color:#52677b;font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:8px 0}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.notes{display:grid;gap:6px;margin-top:8px}
+.notes input{width:100%;font-size:14px;padding:9px 10px}
+#more{height:1px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.box h2{font-size:17px;margin:0 0 6px}
+.box p{margin:6px 0;color:var(--mute)}
+.box .row{flex-wrap:wrap;margin-top:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools button{font-size:14px}
+.sect{font-size:12px;color:var(--mute);margin:20px 2px 0;text-transform:uppercase;letter-spacing:.05em}
+#reset{color:var(--bad)}
+#notice{color:#9a3412;font-size:14px}
+#notice:empty{display:none}
+footer{padding:18px 2px;color:var(--mute);font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:20px}
+dialog{border:0;border-radius:16px;padding:18px;max-width:min(520px,94vw);width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
+dialog::backdrop{background:rgba(15,30,45,.5)}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog ul{padding-left:18px;margin:8px 0;font-size:14px}
+dialog .err{color:var(--bad)}
+dialog label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
+dialog .row{justify-content:flex-end;margin-top:14px}
+/* native camera: preview is drawn behind the web view */
+#scanui{display:none;position:fixed;inset:0;z-index:50;flex-direction:column;justify-content:flex-end;padding:0 12px calc(16px + var(--sb))}
+#scanui .guide{top:38%;bottom:38%}
+#scanui .sbar{position:relative;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:10px}
+#scanui .sbar span{flex:1;font-size:14px}
+#scanui button{background:#fff}
+html.scanning,html.scanning body{background:transparent!important}
+html.scanning body>*{visibility:hidden}
+html.scanning #scanui{display:flex;visibility:visible}
+html.scanning #result{visibility:visible;position:fixed;left:12px;right:12px;top:calc(12px + var(--st));z-index:60;margin:0}
+@media (max-width:420px){.stat{padding:6px 8px}.stat b{font-size:19px}.bc{font-size:21px}.chk{min-width:104px}.tabs button{padding:8px 9px;font-size:13px}}
+</style>
+<script src="vendor/capacitor.js"></script>
+</head>
+<body>
+<header><div><small id="listName">INVENTAIRE · CONTRÔLE PHYSIQUE</small><h1>Inventaire informatique</h1></div></header>
+<main>
+<div class="stats">
+  <div class="stat"><small>Liste</small><b id="sTotal">0</b></div>
+  <div class="stat"><small>Trouvés</small><b id="sFound" class="c-ok">0</b></div>
+  <div class="stat"><small>Restants</small><b id="sLeft">0</b></div>
+  <div class="stat"><small>Hors liste</small><b id="sExtra" class="c-bad">0</b></div>
+</div>
+<progress id="prog" max="1" value="0"></progress>
+<div id="notice" role="alert"></div>
+
+<section id="empty" class="box" hidden>
+  <h2>Aucune liste chargée</h2>
+  <p>1. Téléchargez le modèle Excel et remplissez-le (une ligne par équipement, la colonne « Code barre » est obligatoire).</p>
+  <p>2. Importez le fichier rempli. Vous pouvez aussi importer directement votre fichier d’inventaire s’il contient une colonne « Code barre ».</p>
+  <div class="row"><button class="primary" type="button" data-do="import">📂 Importer un fichier Excel</button><button type="button" data-do="template">⬇ Modèle Excel</button></div>
+</section>
+
+<div class="bar" id="bar">
+  <form id="f" class="row" autocomplete="off">
+    <input id="code" type="text" inputmode="numeric" enterkeyhint="go" placeholder="Code barre…" aria-label="Code barre" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button id="scan" class="primary" type="button">📷 Scanner</button>
+  </form>
+  <div class="row place"><label for="place">Lieu actuel</label><input id="place" placeholder="ex. Bureau 12 (ajouté aux scans)"></div>
+  <div id="cam" hidden><video id="vid" playsinline muted></video><div class="guide"></div><div id="camMsg"></div><div class="camtools"><button id="torch" type="button" hidden aria-label="Lampe">🔦</button><button id="stop" type="button">Fermer</button></div></div>
+  <div id="result" hidden aria-live="polite"><div id="rNum" class="num" hidden><small>N°</small><b id="rRow"></b><small id="rPage"></small></div><div class="rt"><b id="rTitle"></b><small id="rSub"></small></div><button id="undo" type="button">Annuler</button></div>
+  <div class="tabs">
+    <button type="button" data-tab="all" class="on">Tous <span id="tAll"></span></button>
+    <button type="button" data-tab="left">Restants <span id="tLeft"></span></button>
+    <button type="button" data-tab="found">Trouvés <span id="tFound"></span></button>
+    <button type="button" data-tab="extra">Hors liste <span id="tExtra"></span></button>
+  </div>
+</div>
+<p id="count"></p>
+<section id="list"></section>
+<div id="more"></div>
+<section id="xlist" hidden></section>
+
+<div class="sect">Résultats</div>
+<div class="tools">
+  <button class="green" type="button" data-do="export">⬇ Exporter Excel</button>
+  <button type="button" data-do="backup">Sauvegarder</button>
+  <button type="button" data-do="restore">Importer / fusionner une sauvegarde</button>
+  <button id="reset" type="button" data-do="reset">Effacer les scans</button>
+</div>
+<div class="sect">Liste des équipements</div>
+<div class="tools">
+  <button type="button" data-do="import">📂 Importer une liste Excel</button>
+  <button type="button" data-do="template">⬇ Télécharger le modèle Excel</button>
+</div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<input id="xfile" type="file" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
+<footer>Les données restent sur cet appareil. Utilisez « Sauvegarder » régulièrement. Plusieurs téléphones : chacun sauvegarde, puis « Importer / fusionner » sur un seul appareil avant d’exporter Excel. Les zéros en tête sont ignorés (002052 = 2052). <span id="ver"></span></footer>
+</main>
+
+<div id="scanui"><div class="guide"></div><div class="sbar"><span id="sline">Visez le code barre</span><button id="ntorch" type="button" hidden aria-label="Lampe">🔦</button><button id="nstop" type="button">Fermer</button></div></div>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" id="dlgBtns"></div></dialog>
+
+<script>
+'use strict';
+const VERSION='2.0';
+const $=id=>document.getElementById(id);
+const Cap=window.Capacitor;
+const NATIVE=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+const plugin=n=>NATIVE?Cap.registerPlugin(n):null;
+const FS=plugin('Filesystem'),Share=plugin('Share'),BS=plugin('BarcodeScanner'),AppP=plugin('App');
+const DB_KEY='alscif-list-v3',KEY='alscif-scan-v3',PLACE_KEY='alscif-place';
+const norm=v=>{const s=String(v??'').trim().replace(/\s+/g,'').toUpperCase();return /^\d+$/.test(s)?s.replace(/^0+(?=\d)/,''):s};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=()=>new Date().toISOString();
+const DF=new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmt=t=>{if(!t)return'';const d=new Date(t);return isNaN(d)?'':DF.format(d).replace(',','')};
+const notice=t=>{$('notice').textContent=t||''};
+$('ver').textContent='Version '+VERSION+(NATIVE?' (application)':' (web)')+'.';
+
+/* ---------- storage: app files on phone, localStorage on web ---------- */
+const store={
+  async get(k){
+    if(NATIVE){try{const r=await FS.readFile({path:k+'.json',directory:'DATA',encoding:'utf8'});return JSON.parse(r.data)}catch(e){return null}}
+    try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}
+  },
+  async set(k,v){
+    const s=JSON.stringify(v);
+    if(NATIVE)await FS.writeFile({path:k+'.json',data:s,directory:'DATA',encoding:'utf8'});
+    else localStorage.setItem(k,s);
+  }
+};
+let wq=Promise.resolve(),saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
+function flush(){clearTimeout(saveT);saveT=0;wq=wq.then(()=>store.set(KEY,S)).then(()=>{if($('notice').dataset.s)notice('')}).catch(()=>{notice('Enregistrement impossible : utilisez « Sauvegarder ».');$('notice').dataset.s=1});return wq}
+addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(stream)stopCam()}});
+let place='';try{place=localStorage.getItem(PLACE_KEY)||''}catch(e){}
+
+/* ---------- state ---------- */
+let DB=null;                       // {name,at,sheet,headers,rows,map:{code,num,des,inv,page}}
+let S={items:{},extra:[]};         // progress keyed by normalized code
+let items=[],byKey=new Map(),dups=[];
+const EMPTY=Object.freeze({f:false,t:'',l:'',n:'',c:0});
+const get=k=>S.items[k]||EMPTY;
+const it=k=>S.items[k]||(S.items[k]={f:false,t:'',l:'',n:'',c:0});
+function index(){
+  items=[];byKey=new Map();dups=[];
+  if(!DB)return;
+  const m=DB.map,cell=(r,c)=>c>=0&&r[c]!=null?String(r[c]).trim():'';
+  DB.rows.forEach((r,i)=>{
+    const code=cell(r,m.code),o={i,r,code,key:norm(code),num:cell(r,m.num)||String(i+1),page:cell(r,m.page),des:cell(r,m.des),inv:cell(r,m.inv)};
+    o.dl=o.des.toLowerCase();o.il=o.inv.toLowerCase();
+    items.push(o);
+    if(byKey.has(o.key))dups.push(code);else byKey.set(o.key,o);
+  });
+  const numeric=items.every(o=>/^\d*$/.test(o.key));
+  $('code').inputMode=numeric?'numeric':'text';
+}
+
+/* ---------- list rendering (only what is on screen, in chunks) ---------- */
+let tab='all',q='',view=[],shown=0,xDirty=true,last=null;
+const CHUNK=60,cards=new Map();
+const cardHtml=o=>`<article class="card" data-i="${o.i}"><div class="line"><div class="num"><small>N°</small><b>${esc(o.num)}</b>${o.page?`<small>page ${esc(o.page)}</small>`:''}</div><div class="grow"><div class="lbl">Code barre</div><div class="bc">${esc(o.code)||'—'}</div></div><button class="chk" type="button" data-act="t"></button></div><div class="nm">${esc(o.des)}</div>${o.inv?`<div class="meta">N° INV ${esc(o.inv)}</div>`:''}<span class="when"></span><details><summary>Détails / emplacement</summary></details></article>`;
+function paintEl(el,o){
+  const s=get(o.key),b=el.querySelector('.chk');
+  el.classList.toggle('found',s.f);
+  b.textContent=s.f?'✓ Trouvé':'Marquer trouvé';b.setAttribute('aria-pressed',s.f);
+  el.querySelector('.when').textContent=s.f?'Trouvé'+(s.t?' le '+fmt(s.t):'')+(s.l?' · '+s.l:''):'';
+  for(const inp of el.querySelectorAll('[data-f]'))if(document.activeElement!==inp)inp.value=s[inp.dataset.f];
+}
+function paint(key){for(const el of cards.get(key)||[])paintEl(el,items[+el.dataset.i])}
+const inTab=o=>tab==='all'||(tab==='found')===get(o.key).f;
+function matches(o,qn,ql){return o.key.includes(qn)||o.il.includes(ql)||o.dl.includes(ql)}
+function applyFilter(){
+  const isX=tab==='extra',has=!!DB;
+  $('empty').hidden=has;$('bar').hidden=!has;$('list').hidden=isX||!has;$('xlist').hidden=!isX||!has;$('count').hidden=!has;
+  if(!has){$('more').hidden=true;return}
+  if(isX){$('more').hidden=true;if(xDirty)renderExtra();$('count').textContent=S.extra.length+' code(s) scanné(s) absent(s) de la liste';return}
+  const qn=norm(q),ql=q.trim().toLowerCase();
+  view=items.filter(o=>inTab(o)&&(!ql||matches(o,qn,ql)));
+  if(ql)view.sort((a,b)=>(b.key===qn)-(a.key===qn));
+  $('list').textContent='';cards.clear();shown=0;more();
+  $('count').textContent=view.length?view.length+' équipement(s)':ql?'Aucun résultat. Appuyez sur Entrée pour enregistrer ce code.':'Aucun équipement.';
+}
+function more(){
+  const end=Math.min(view.length,shown+CHUNK);
+  if(end>shown){
+    const L=$('list'),start=L.children.length,h=[];
+    for(let k=shown;k<end;k++)h.push(cardHtml(view[k]));
+    L.insertAdjacentHTML('beforeend',h.join(''));
+    for(let k=shown,c=start;k<end;k++,c++){const el=L.children[c],o=view[k];let a=cards.get(o.key);if(!a)cards.set(o.key,a=[]);a.push(el);paintEl(el,o)}
+    shown=end;
+  }
+  $('more').hidden=shown>=view.length;
+}
+new IntersectionObserver(e=>{if(e[0].isIntersecting)more()},{rootMargin:'800px'}).observe($('more'));
+// after one item changed: patch in place instead of rebuilding the list (keeps scroll position)
+function refresh(key){
+  stats();
+  if(tab==='extra'){applyFilter();return}
+  const o=byKey.get(key);if(!o){return}
+  const rendered=cards.has(key),want=inTab(o);
+  if(rendered&&want)paint(key);
+  else if(rendered&&!want){for(const el of cards.get(key))el.remove();cards.delete(key);const before=view.length;view=view.filter(v=>v.key!==key);shown-=before-view.length;$('count').textContent=view.length+' équipement(s)';more()}
+  else if(!rendered&&want&&!q&&tab!=='all')applyFilter();
+}
+function renderExtra(){
+  xDirty=false;
+  $('xlist').innerHTML=S.extra.length?S.extra.map((e,i)=>`<article class="card miss" data-x="${i}"><div class="line"><div class="grow"><div class="lbl">Code hors liste</div><div class="bc">${esc(e.code)}</div></div><button class="chk del" type="button" data-act="d">Supprimer</button></div><div class="meta">Scanné le ${esc(fmt(e.t))}${e.c>1?' · '+e.c+' scans':''}${e.raw&&e.raw!==e.code?' · lu : '+esc(e.raw):''}</div><div class="notes"><input data-xf="d" placeholder="Désignation (ex. ÉCRAN DELL)" value="${esc(e.d)}"><input data-xf="l" placeholder="Emplacement" value="${esc(e.l)}"><input data-xf="n" placeholder="Observation" value="${esc(e.n)}"></div></article>`).join(''):'<p class="empty">Aucun équipement hors liste pour le moment.</p>';
+}
+function stats(){
+  let f=0;for(const o of items)if(get(o.key).f)f++;
+  const T=items.length,X=S.extra.length,set=(id,v)=>{const e=$(id);if(e.textContent!==String(v))e.textContent=v};
+  set('sTotal',T);set('sFound',f);set('sLeft',T-f);set('sExtra',X);set('tAll',T);set('tFound',f);set('tLeft',T-f);set('tExtra',X);
+  $('prog').max=T||1;$('prog').value=f;
+  $('sline').textContent=`Trouvés ${f} / ${T} · Hors liste ${X}`;
+  $('listName').textContent=DB?`${DB.name} · ${T} équipements · importé le ${fmt(DB.at)}`:'INVENTAIRE · CONTRÔLE PHYSIQUE';
+}
+
+/* ---------- feedback ---------- */
+let ac=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function beep(kind){
+  try{navigator.vibrate&&navigator.vibrate(kind==='ok'?60:kind==='dup'?[40,60,40]:250)}catch(e){}
+  const a=audio();if(!a)return;
+  const tones=kind==='ok'?[[1175,0,.09]]:kind==='dup'?[[660,0,.07],[660,.12,.07]]:[[220,0,.3]];
+  try{for(const[fq,st,d]of tones){const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+st;o.type=kind==='miss'?'square':'sine';o.frequency.value=fq;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.22,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.02)}}catch(e){}
+}
+function show(cls,title,sub,o){
+  const el=$('result');el.className=cls;$('rTitle').textContent=title;$('rSub').textContent=sub;
+  $('rNum').hidden=!o;if(o){$('rRow').textContent=o.num;$('rPage').textContent=o.page?'page '+o.page:''}
+  el.hidden=false;void el.offsetWidth;el.classList.add('flash');
+}
+
+/* ---------- core: one code in ---------- */
+function handle(raw){
+  const code=norm(raw);if(!code)return;
+  if(!DB){show('miss','Aucune liste chargée','Importez d’abord un fichier Excel.');return}
+  const o=byKey.get(code);
+  if(o){
+    const s=it(code);last={k:'i',code,prev:{...s}};
+    const sub='Code '+o.code+(o.des?' · '+o.des:'')+(o.inv?' · N° INV '+o.inv:'');
+    if(s.f){s.c=(s.c||0)+1;show('dup','Déjà trouvé · ligne '+o.num,sub,o);beep('dup')}
+    else{s.f=true;s.t=iso();s.c=(s.c||0)+1;if(!s.l&&place)s.l=place;show('ok','✓ Trouvé · ligne '+o.num,sub,o);beep('ok')}
+    save();refresh(code);
+  }else{
+    const e=S.extra.find(x=>x.code===code);
+    if(e){last={k:'x',code,prev:{...e}};e.c++;show('dup','Déjà noté hors liste · '+code,'Ce code n’est pas dans la liste');beep('dup')}
+    else{S.extra.unshift({code,raw:String(raw).trim(),t:iso(),c:1,d:'',l:place,n:''});last={k:'x',code,prev:null};show('miss','✗ Hors liste · '+code,'Absent de la liste : complétez-le dans l’onglet « Hors liste »');beep('miss')}
+    xDirty=true;save();stats();if(tab==='extra')applyFilter();
+  }
+}
+$('undo').onclick=()=>{
+  if(!last)return;
+  if(last.k==='i'){S.items[last.code]=last.prev;save();refresh(last.code)}
+  else{const i=S.extra.findIndex(x=>x.code===last.code);if(i>=0){if(last.prev)S.extra[i]=last.prev;else S.extra.splice(i,1)}xDirty=true;save();stats();if(tab==='extra')applyFilter()}
+  cool.delete(last.code);last=null;$('result').hidden=true;
+};
+
+/* ---------- typing / hand scanner ---------- */
+let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyFilter()})};
+function submitCode(){const v=$('code').value;$('code').value='';const hadQ=!!q;q='';if(v.trim())handle(v);if(hadQ)applyFilter()}
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitCode()}});
+$('f').addEventListener('submit',e=>{e.preventDefault();submitCode()});
+$('code').addEventListener('input',()=>{q=$('code').value;schedule()});
+document.addEventListener('keydown',e=>{const a=document.activeElement;if(e.ctrlKey||e.metaKey||e.altKey||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||$('dlg').open)return;if(/^[0-9A-Za-z]$/.test(e.key)&&DB)$('code').focus()});
+$('place').value=place;
+$('place').addEventListener('input',e=>{place=e.target.value.trim();try{localStorage.setItem(PLACE_KEY,place)}catch(_){}});
+
+/* ---------- list interactions ---------- */
+const itemOf=el=>items[+el.closest('.card').dataset.i];
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="t"]');if(!b)return;
+  const o=itemOf(b),s=it(o.key);
+  if(s.f){s.f=false;s.t='';s.c=0}else{s.f=true;s.t=iso();s.c=Math.max(1,s.c||0);if(!s.l&&place)s.l=place}
+  save();refresh(o.key);
+});
+$('list').addEventListener('toggle',e=>{
+  const d=e.target;if(d.tagName!=='DETAILS'||!d.open||d.dataset.ready)return;d.dataset.ready='1';
+  const o=itemOf(d),s=get(o.key);
+  d.insertAdjacentHTML('beforeend',`<dl>${DB.headers.map((h,c)=>c===DB.map.code?'':`<dt>${esc(h)}</dt><dd>${esc(o.r[c])||'—'}</dd>`).join('')}</dl><div class="notes"><input data-f="l" placeholder="Emplacement" value="${esc(s.l)}"><input data-f="n" placeholder="Observation" value="${esc(s.n)}"></div>`);
+},true);
+$('list').addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const o=itemOf(t);it(o.key)[f]=t.value;save();if(f==='l')paint(o.key)});
+$('xlist').addEventListener('input',e=>{const t=e.target,f=t.dataset.xf;if(!f)return;const x=S.extra[+t.closest('[data-x]').dataset.x];if(x){x[f]=t.value;save()}});
+$('xlist').addEventListener('click',e=>{const b=e.target.closest('[data-act="d"]');if(!b)return;const i=+b.closest('[data-x]').dataset.x;if(!confirm('Supprimer le code '+S.extra[i].code+' ?'))return;cool.delete(S.extra[i].code);S.extra.splice(i,1);renderExtra();save();stats()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;for(const x of document.querySelectorAll('[data-tab]'))x.classList.toggle('on',x===b);applyFilter()});
+
+/* ---------- scanning: shared confirmation ---------- */
+let cand='',candN=0,candT=0;const cool=new Map();
+function accept(raw){
+  const c=norm(raw),now=performance.now();if(!c)return;
+  if(c===cand&&now-candT<1500)candN++;else{cand=c;candN=1}
+  candT=now;if(candN<2)return;               // same value read twice in a row = no misread
+  cand='';candN=0;
+  const lt=cool.get(c);cool.set(c,now);
+  if(lt&&now-lt<3000)return;                 // still in front of the camera: ignore
+  handle(raw);
+}
+
+/* ---------- scanning in the app: ML Kit, camera behind the page ---------- */
+const NFORMATS=['CODE_128','CODE_39','CODE_93','CODABAR','EAN_13','EAN_8','ITF','UPC_A','UPC_E'];
+let nScan=false,nTorch=false;
+async function startNative(){
+  try{
+    let p=await BS.checkPermissions();
+    if(p.camera!=='granted'&&p.camera!=='limited')p=await BS.requestPermissions();
+    if(p.camera!=='granted'&&p.camera!=='limited'){show('miss','Caméra refusée','Autorisez la caméra dans les réglages de l’application.');try{await BS.openSettings()}catch(e){}return}
+    audio();nScan=true;document.documentElement.classList.add('scanning');$('scan').textContent='⏹ Fermer';
+    await BS.addListener('barcodesScanned',e=>{const b=e&&e.barcodes&&e.barcodes[0];if(b)accept(b.rawValue||b.displayValue||'')});
+    await BS.startScan({formats:NFORMATS,lensFacing:'BACK'});
+    try{const t=await BS.isTorchAvailable();$('ntorch').hidden=!t.available}catch(e){}
+  }catch(e){await stopNative();show('miss','Caméra indisponible',String(e&&e.message||e))}
+}
+async function stopNative(){
+  nScan=false;nTorch=false;document.documentElement.classList.remove('scanning');$('scan').textContent='📷 Scanner';cand='';candN=0;
+  try{await BS.removeAllListeners()}catch(e){}
+  try{await BS.stopScan()}catch(e){}
+}
+$('nstop').onclick=stopNative;
+$('ntorch').onclick=async()=>{try{await BS.toggleTorch()}catch(e){}};
+
+/* ---------- scanning on the web site: camera in the page ---------- */
+const FORMATS=['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e'];
+const POLYFILL='https://cdn.jsdelivr.net/npm/barcode-detector@3.2.5/dist/es/ponyfill.js';
+let det=null,stream=null,track=null,busy=false,lastT=0,wake=null,torchOn=false;
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+const camMsg=t=>{$('camMsg').textContent=t};
+async function getDetector(){
+  if(det)return det;
+  if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats(),f=FORMATS.filter(x=>sup.includes(x));if(f.length)return det=new BarcodeDetector({formats:f})}catch(e){}}
+  camMsg('Chargement du lecteur…');
+  const m=await import(POLYFILL);
+  return det=new m.BarcodeDetector({formats:FORMATS});
+}
+async function startCam(){
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){show('miss','Caméra indisponible','Ouvrez la page via une adresse https://, ou tapez le code.');return}
+  audio();$('cam').hidden=false;camMsg('Ouverture de la caméra…');$('scan').textContent='⏹ Fermer';
+  const detP=getDetector();detP.catch(()=>{});
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    track=stream.getVideoTracks()[0];
+    const v=$('vid');v.srcObject=stream;await v.play();
+    try{const c=track.getCapabilities?track.getCapabilities():{};if(c.focusMode&&c.focusMode.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});$('torch').hidden=!c.torch}catch(e){}
+    try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
+    await detP;camMsg('');next();
+  }catch(e){
+    stopCam();
+    show('miss','Caméra indisponible',e&&e.name==='NotAllowedError'?'Autorisez la caméra dans le navigateur, ou tapez le code.':(e&&e.name==='NotFoundError'?'Aucune caméra trouvée. Tapez le code.':'Lecteur non chargé (connexion internet ?). Tapez le code.'));
+  }
+}
+function stopCam(){
+  if(stream)for(const t of stream.getTracks())t.stop();
+  stream=track=null;$('vid').srcObject=null;$('cam').hidden=true;$('torch').hidden=true;torchOn=false;
+  $('scan').textContent='📷 Scanner';try{wake&&wake.release()}catch(e){}wake=null;cand='';candN=0;
+}
+$('stop').onclick=stopCam;
+$('torch').onclick=async()=>{if(!track)return;torchOn=!torchOn;try{await track.applyConstraints({advanced:[{torch:torchOn}]})}catch(e){torchOn=false}};
+function next(){if(!stream)return;const v=$('vid');if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(tick);else requestAnimationFrame(tick)}
+async function tick(){
+  if(!stream||!det)return;
+  const v=$('vid'),now=performance.now();
+  if(busy||now-lastT<90||v.readyState<2||!v.videoWidth){next();return}
+  busy=true;lastT=now;
+  try{
+    const vw=v.videoWidth,vh=v.videoHeight,k=Math.max(v.clientWidth/vw,v.clientHeight/vh),visW=v.clientWidth/k,visH=v.clientHeight/k;
+    const sw=visW*.94,sh=visH*.56,sx=(vw-sw)/2,sy=(vh-sh)/2,z=Math.min(1,960/sw),W=Math.round(sw*z),H=Math.round(sh*z);
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    cx.drawImage(v,sx,sy,sw,sh,0,0,W,H);
+    const res=await det.detect(cv);
+    if(res.length)accept(res[0].rawValue);
+  }catch(e){}
+  busy=false;next();
+}
+$('scan').onclick=()=>{if(NATIVE)return nScan?stopNative():startNative();return stream?stopCam():startCam()};
+
+/* ---------- Excel (.xlsx) writer, no library ---------- */
+const enc=new TextEncoder();
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}
+function zip(files,type){
+  const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const parts=[],cd=[];let off=0,cdSize=0;
+  for(const f of files){
+    const n=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data),sz=data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,time,true);h.setUint16(12,date,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,n.length,true);h.setUint16(28,0,true);
+    parts.push(h,n,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,time,true);c.setUint16(14,date,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    cd.push(c,n);cdSize+=46+n.length;off+=30+n.length+sz;
+  }
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e],{type});
+}
+const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships',HDR='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const xe=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const ST={HEAD:1,OK:2,BAD:3,WARN:4,TEXT:5,WRAP:6};
+// cols: [{w,s}] ; cell = value | {v,s}; numbers → numeric cells, everything else → text
+function sheet(head,data,cols,filter){
+  const cell=(x,ref,st)=>{let v=x,s=st;if(x&&typeof x==='object'){v=x.v;s=x.s}if(v==null||v==='')return'';const sa=s?` s="${s}"`:'';return typeof v==='number'&&isFinite(v)?`<c r="${ref}"${sa}><v>${v}</v></c>`:`<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  const out=[head,...data].map((r,ri)=>`<row r="${ri+1}">${r.map((x,ci)=>cell(x,colName(ci)+(ri+1),ri?(cols[ci]&&cols[ci].s)||0:ST.HEAD)).join('')}</row>`).join('');
+  const ref='A1:'+colName(head.length-1)+(data.length+1);
+  return{ref,filter,xml:`${HDR}<worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"${c.s?` style="${c.s}"`:''}/>`).join('')}</cols><sheetData>${out}</sheetData>${filter?`<autoFilter ref="${ref}"/>`:''}</worksheet>`};
+}
+function xlsx(sheets){
+  const files=[
+    {name:'[Content_Types].xml',data:`${HDR}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels',data:`${HDR}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:`${HDR}<workbook xmlns="${NS}" xmlns:r="${RNS}"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((s,i)=>s.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.name)}'!${s.ref.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2')}</definedName>`:'').join('')}</definedNames></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:`${HDR}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${RNS}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${RNS}/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:`${HDR}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${['FF12324A','FFD5F3E3','FFFDE2E1','FFFFEDD5'].map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="5" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:s.xml}))
+  ];
+  return zip(files,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+const numVal=v=>{if(v==null)return'';if(typeof v==='number')return v;const s=String(v).trim();return /^-?(0|[1-9]\d{0,14})([.,]\d+)?$/.test(s)?Number(s.replace(',','.')):s};
+const width=(h,vals)=>{let m=String(h).length;for(let i=0;i<vals.length&&i<300;i++)m=Math.max(m,String(vals[i]??'').length);return{w:Math.min(45,Math.max(7,m+2))}};
+function buildResults(){
+  const H=DB.headers,ci=DB.map.code;let found=0;
+  const inv=items.map(o=>{const s=get(o.key);if(s.f)found++;return[...H.map((_,c)=>c===ci?String(o.r[c]??''):numVal(o.r[c])),{v:s.f?'Trouvé':'Non trouvé',s:s.f?ST.OK:ST.BAD},fmt(s.t),s.l,s.n,s.c||0]});
+  const colsA=[...H.map((h,c)=>{const w=width(h,DB.rows.map(r=>r[c]));if(c===ci)w.s=ST.TEXT;return w}),{w:12},{w:17},{w:20},{w:28},{w:9}];
+  const ext=S.extra.map(e=>[{v:e.code,s:ST.BAD},e.raw||e.code,e.d||'',fmt(e.t),e.l||'',e.n||'',e.c||1]);
+  const T=items.length,pct=T?Math.round(found/T*1000)/10:0;
+  const sum=[['Liste importée',DB.name],['Importée le',fmt(DB.at)],['Date de l’export',fmt(iso())],['Équipements dans la liste',T],[{v:'Trouvés',s:ST.OK},found],[{v:'Non trouvés',s:ST.BAD},T-found],['Taux de contrôle',pct.toLocaleString('fr-FR')+' %'],[{v:'Hors liste (vus sur place, absents de la liste)',s:ST.WARN},S.extra.length]];
+  return xlsx([
+    {name:'Inventaire',...sheet([...H,'Statut','Date du scan','Emplacement (terrain)','Observation (terrain)','Nb scans'],inv,colsA,true)},
+    {name:'Hors liste',...sheet(['Code scanné','Code lu (brut)','Désignation','Date du scan','Emplacement','Observation','Nb scans'],ext,[{w:14,s:ST.TEXT},{w:16},{w:32},{w:17},{w:20},{w:30},{w:9}],ext.length>0)},
+    {name:'Résumé',...sheet(['Indicateur','Valeur'],sum,[{w:46},{w:30}],false)}
+  ]);
+}
+const TEMPLATE=['N°','N° Dem','N° Compte','Libellé','Désignation','Date acquisition','N° INV','Code barre','Valeur acquisition','Amortissement','VNC','Page','Observation'];
+function buildTemplate(){
+  const w=[6,10,12,26,38,15,11,14,15,14,9,7,30].map((x,i)=>({w:x,s:[6,7].includes(i)?ST.TEXT:0}));
+  const rules=[
+    ['Colonne obligatoire','« Code barre » : le numéro imprimé sous le code barre de l’étiquette. Une ligne par équipement.'],
+    ['N°','Numéro de ligne (celui de la feuille imprimée). Affiché en grand après chaque scan. Si vide, l’ordre des lignes est utilisé.'],
+    ['Page','Facultatif : page de la feuille imprimée. Affichée avec le N°.'],
+    ['Désignation, N° INV','Affichés après chaque scan et utilisés pour la recherche.'],
+    ['Autres colonnes','Toutes les colonnes sont conservées et ressortent dans l’export Excel. Vous pouvez en ajouter.'],
+    ['Titres','Gardez la ligne de titres. Les noms reconnus : Code barre, N°, Désignation, N° INV, Page (majuscules et accents sans importance).'],
+    ['Zéros en tête','Ignorés : 002052 et 2052 sont le même code. Les colonnes Code barre et N° INV sont au format texte.'],
+    ['Codes en double','Évitez-les : l’application le signale à l’import.'],
+    ['Import','Dans l’application : « Importer une liste Excel », puis choisissez ce fichier (.xlsx).']
+  ];
+  const ex=[[1,'004-001',21855000,'EQUIPEMENTS INFORMATIQUE','MICRO ORDINATEUR PORTABLE','18/02/2005','7752','2052','','',0,1,''],[2,'004-002',21855000,'EQUIPEMENTS INFORMATIQUE','ONDULEUR','01/04/2012','13022','2081','','',0,1,'']];
+  return xlsx([
+    {name:'Inventaire',...sheet(TEMPLATE,[],w,false)},
+    {name:'Instructions',...sheet(['Sujet','Explication'],rules,[{w:24,s:ST.WRAP},{w:90,s:ST.WRAP}],false)},
+    {name:'Exemple',...sheet(TEMPLATE,ex,w,false)}
+  ]);
+}
+
+/* ---------- files out: share sheet in the app, download on the web ---------- */
+const blobB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(b)});
+async function saveFile(name,blob){
+  if(NATIVE){
+    try{const w=await FS.writeFile({path:name,data:await blobB64(blob),directory:'CACHE'});await Share.share({title:name,files:[w.uri],dialogTitle:'Enregistrer ou envoyer'})}
+    catch(e){if(!/cancel/i.test(String(e&&e.message)))notice('Partage impossible : '+(e&&e.message||e))}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`};
+const slug=s=>String(s||'inventaire').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'inventaire';
+
+/* ---------- Excel import ---------- */
+let xlsxLib=null;
+function loadXLSX(){return xlsxLib||(xlsxLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxLib=null;ko(Error('Lecteur Excel introuvable'))};document.head.appendChild(s)}))}
+const hn=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const SYN={
+  code:['codebarre','codebarres','codeabarre','codeabarres','codebar','barcode','codeean','cb','codebarrees'],
+  num:['n','no','num','numero','nligne','numeroligne','ligne','nordre','ordre'],
+  des:['designation','designations','description','desig','article','equipement','materiel','libellearticle'],
+  inv:['ninv','inv','numinv','noinv','ninventaire','numeroinventaire','inventaire','numeroinv'],
+  page:['page','pagesource','feuille','npage']
+};
+function findHeader(aoa){
+  for(let i=0;i<Math.min(aoa.length,40);i++){
+    const cells=(aoa[i]||[]).map(hn),pick=k=>cells.findIndex(c=>SYN[k].includes(c));
+    const code=pick('code');
+    if(code>=0)return{hi:i,map:{code,num:pick('num'),des:pick('des'),inv:pick('inv'),page:pick('page')}};
+  }
+  return null;
+}
+async function parseExcel(file){
+  const X=await loadXLSX();
+  const wb=X.read(await file.arrayBuffer(),{type:'array',dateNF:'dd/mm/yyyy'});
+  for(const sn of wb.SheetNames){
+    if(/^(exemple|instructions)$/i.test(sn.trim()))continue;   // sheets of our own template
+    const aoa=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:'',blankrows:false});
+    const h=findHeader(aoa);if(!h)continue;
+    let hr=aoa[h.hi].map(v=>String(v).trim()),n=hr.length;
+    while(n>1&&!hr[n-1]&&n-1!==h.map.code)n--;
+    const headers=hr.slice(0,n).map((v,c)=>v||'Colonne '+colName(c));
+    const rows=[];let skipped=0;
+    for(let i=h.hi+1;i<aoa.length;i++){
+      const r=(aoa[i]||[]).slice(0,n).map(v=>typeof v==='string'?v.trim():v);while(r.length<n)r.push('');
+      const code=String(r[h.map.code]).trim();
+      if(!code||/^total$/i.test(code)){if(r.some(v=>String(v).trim()))skipped++;continue}
+      rows.push(r);
+    }
+    if(!rows.length)continue;
+    return{name:file.name,at:iso(),sheet:sn,headers,rows,map:h.map,skipped};
+  }
+  throw Error('Aucune feuille avec une colonne « Code barre » et des lignes remplies. Utilisez le modèle Excel.');
+}
+function dialog(html,buttons){
+  return new Promise(ok=>{
+    const d=$('dlg');$('dlgBody').innerHTML=html;$('dlgBtns').innerHTML='';
+    for(const[label,val,cls]of buttons){const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=()=>{d.close();ok(val)};$('dlgBtns').appendChild(b)}
+    d.onclose=()=>ok(null);d.showModal();
+  });
+}
+async function importExcel(file){
+  notice('Lecture du fichier…');
+  let L;
+  try{L=await parseExcel(file)}catch(e){notice('');await dialog(`<h2>Import impossible</h2><p class="err">${esc(e.message||e)}</p>`,[['OK',0,'primary']]);return}
+  notice('');
+  const keys=new Map(),dupl=[];for(const r of L.rows){const k=norm(r[L.map.code]);if(keys.has(k))dupl.push(r[L.map.code]);else keys.set(k,1)}
+  const col=k=>L.map[k]>=0?'« '+esc(L.headers[L.map[k]])+' »':'<i>absente</i>';
+  const hasProgress=Object.values(S.items).some(s=>s.f)||S.extra.length>0;
+  const html=`<h2>Importer « ${esc(L.name)} »</h2><ul><li><b>${L.rows.length}</b> équipements (feuille « ${esc(L.sheet)} »)</li><li>Code barre : ${col('code')}</li><li>N° de ligne : ${col('num')}${L.map.num<0?' (ordre des lignes)':''}</li><li>Désignation : ${col('des')}</li><li>N° INV : ${col('inv')}</li><li>Page : ${col('page')}</li>${dupl.length?`<li class="err">${dupl.length} code(s) en double : ${esc(dupl.slice(0,6).join(', '))}${dupl.length>6?'…':''}</li>`:''}${L.skipped?`<li>${L.skipped} ligne(s) sans code barre ignorée(s)</li>`:''}</ul>${DB?'<p>La liste actuelle sera remplacée.</p>':''}${hasProgress?`<label><input type="radio" name="pk" value="keep" checked> Garder les scans déjà faits (pour les mêmes codes)</label><label><input type="radio" name="pk" value="reset"> Nouvel inventaire : effacer tous les scans</label>`:''}`;
+  const go=await dialog(html,[['Annuler',0],['Importer',1,'primary']]);
+  if(!go)return;
+  const reset=hasProgress&&document.querySelector('input[name="pk"]:checked')?.value==='reset';
+  const {skipped,...db}=L;
+  try{await store.set(DB_KEY,db)}catch(e){await dialog(`<h2>Liste trop grande</h2><p class="err">Impossible d’enregistrer la liste sur cet appareil.</p>`,[['OK',0,'primary']]);return}
+  DB=db;
+  if(reset){S={items:{},extra:[]};cool.clear();last=null;$('result').hidden=true}
+  index();
+  // codes noted "hors liste" that are in the new list become "found"
+  S.extra=S.extra.filter(e=>{if(!byKey.has(e.code))return true;const s=it(e.code);if(!s.f){s.f=true;s.t=e.t;s.l=s.l||e.l;s.n=s.n||e.n;s.c=e.c}return false});
+  xDirty=true;await flush();tab='all';q='';$('code').value='';for(const x of document.querySelectorAll('[data-tab]'))x.classList.toggle('on',x.dataset.tab==='all');
+  stats();applyFilter();show('ok','Liste importée',`${items.length} équipements prêts à scanner`);
+}
+$('xfile').onchange=e=>{const f=e.target.files[0];$('xfile').value='';if(f)importExcel(f)};
+
+/* ---------- backup / merge / reset ---------- */
+function merge(v){
+  if(!v||typeof v!=='object'||!v.items||typeof v.items!=='object')throw Error('format');
+  let src=v.items;
+  if(v.v===2&&DB){const m={};for(const[k,s]of Object.entries(src)){const o=items.find(x=>x.num===String(k));if(o)m[o.key]=s}src=m}  // old web version: keyed by row N°
+  let ni=0,nx=0;
+  for(const[k0,s]of Object.entries(src)){
+    if(!s||typeof s!=='object')continue;const k=norm(k0);const a=it(k),was=a.f;
+    if(s.f===true){a.f=true;if(typeof s.t==='string'&&s.t&&(!a.t||s.t<a.t))a.t=s.t}
+    if(!a.l&&s.l)a.l=String(s.l);if(!a.n&&s.n)a.n=String(s.n);a.c=Math.max(+a.c||0,+s.c||0);
+    if(a.f&&!was)ni++;
+  }
+  for(const e of Array.isArray(v.extra)?v.extra:[]){
+    if(!e||typeof e.code!=='string')continue;const c=norm(e.code);if(!c)continue;
+    if(byKey.has(c)){const a=it(c);if(!a.f){a.f=true;a.t=String(e.t||iso());ni++}continue}
+    const x=S.extra.find(y=>y.code===c);
+    if(x){if(!x.d&&e.d)x.d=String(e.d);if(!x.l&&e.l)x.l=String(e.l);if(!x.n&&e.n)x.n=String(e.n);x.c=Math.max(+x.c||1,+e.c||1);if(typeof e.t==='string'&&e.t<x.t)x.t=e.t}
+    else{S.extra.push({code:c,raw:String(e.raw||c),t:typeof e.t==='string'?e.t:iso(),c:+e.c||1,d:String(e.d||''),l:String(e.l||''),n:String(e.n||'')});nx++}
+  }
+  return[ni,nx];
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];$('file').value='';if(!f)return;
+  try{const[ni,nx]=merge(JSON.parse(await f.text()));xDirty=true;await flush();stats();applyFilter();await dialog(`<h2>Fusion terminée</h2><p>${ni} équipement(s) trouvé(s) ajouté(s), ${nx} code(s) hors liste ajouté(s).</p>`,[['OK',0,'primary']])}
+  catch(err){await dialog('<h2>Fichier invalide</h2><p class="err">Ce fichier n’est pas une sauvegarde de l’application.</p>',[['OK',0,'primary']])}
+};
+const ACTIONS={
+  import:()=>$('xfile').click(),
+  template:()=>saveFile('modele-inventaire.xlsx',buildTemplate()),
+  export:async()=>{if(!DB)return;await flush();saveFile(`resultat-${slug(DB.name)}_${stamp()}.xlsx`,buildResults())},
+  backup:async()=>{await flush();saveFile(`sauvegarde-${slug(DB&&DB.name)}_${stamp()}.json`,new Blob([JSON.stringify({app:'alscif-scan',v:3,list:DB&&DB.name,exported:iso(),...S})],{type:'application/json'}))},
+  restore:()=>$('file').click(),
+  reset:async()=>{
+    if(!await dialog('<h2>Effacer les scans ?</h2><p>Tous les équipements repassent « non trouvés » et les codes hors liste sont supprimés. La liste reste. Faites « Sauvegarder » avant si besoin.</p>',[['Annuler',0],['Effacer',1,'primary']]))return;
+    S={items:{},extra:[]};last=null;cool.clear();xDirty=true;$('result').hidden=true;await flush();stats();applyFilter();
+  }
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)ACTIONS[b.dataset.do]()});
+
+/* ---------- app lifecycle (phone app only) ---------- */
+if(NATIVE&&AppP){
+  AppP.addListener('backButton',()=>{if(nScan)stopNative();else if($('dlg').open)$('dlg').close();else AppP.exitApp()});
+  AppP.addListener('pause',()=>{flush();if(nScan)stopNative()});
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  const [d,s]=await Promise.all([store.get(DB_KEY),store.get(KEY)]);
+  if(d&&Array.isArray(d.rows)&&Array.isArray(d.headers)&&d.map)DB=d;
+  if(s&&s.items)S={items:s.items,extra:Array.isArray(s.extra)?s.extra:[]};
+  index();stats();applyFilter();
+})();
+</script>
+</body>
+</html>
