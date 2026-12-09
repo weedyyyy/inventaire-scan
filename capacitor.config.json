@@ -1,6 +1,6 @@
 {
-  "appId": "dz.alscif.inventaire",
-  "appName": "Inventaire ALSCIF",
+  "appId": "app.inventaire.scan",
+  "appName": "Inventaire",
   "webDir": "www",
   "backgroundColor": "#111111",
   "plugins": { "SystemBars": { "style": "DARK" } }

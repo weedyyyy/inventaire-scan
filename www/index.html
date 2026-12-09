@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow">
 <meta name="format-detection" content="telephone=no">
-<title>Inventaire ALSCIF</title>
+<title>Inventaire</title>
 <style>
 :root{--bg:#111;--s1:#1b1b1b;--s2:#242424;--s3:#303030;--line:#262626;--tx:#fff;--mu:#8e8e8e;--ok:#34d399;--okbg:#10291f;--bad:#f87171;--badbg:#2c1515;--warn:#fbbf24;--warnbg:#2c2410;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -226,6 +226,7 @@ html.scanning #result{visibility:visible;position:fixed;left:14px;right:14px;top
     <h2 style="margin-top:0">Liste des équipements</h2>
     <button class="frow main" type="button" data-do="import"><span class="fic"><svg class="ic"><use href="#i-up"/></svg></span><span class="grow"><span class="it-t">Importer une liste Excel</span><span class="it-s">Remplace la liste. Les scans peuvent être gardés.</span></span></button>
     <button class="frow" type="button" data-do="template"><span class="fic"><svg class="ic"><use href="#i-file"/></svg></span><span class="grow"><span class="it-t">Télécharger le modèle Excel</span><span class="it-s">Fichier vide avec les bonnes colonnes et les instructions.</span></span></button>
+    <button class="frow" type="button" data-do="defaut"><span class="fic"><svg class="ic"><use href="#i-undo"/></svg></span><span class="grow"><span class="it-t">Revenir à la liste par défaut</span><span class="it-s">Liste intégrée à l’application.</span></span></button>
     <h2>Résultats</h2>
     <button class="frow main" type="button" data-do="export"><span class="fic"><svg class="ic"><use href="#i-down"/></svg></span><span class="grow"><span class="it-t">Exporter Excel</span><span class="it-s">Chaque équipement : Trouvé ou Non trouvé, plus les codes hors liste.</span></span></button>
     <button class="frow" type="button" data-do="backup"><span class="fic"><svg class="ic"><use href="#i-save"/></svg></span><span class="grow"><span class="it-t">Sauvegarder</span><span class="it-s">Copie des scans de ce téléphone.</span></span></button>
@@ -250,13 +251,13 @@ html.scanning #result{visibility:visible;position:fixed;left:14px;right:14px;top
 
 <script>
 'use strict';
-const VERSION='2.1';
+const VERSION='2.2';
 const $=id=>document.getElementById(id);
 const Cap=window.Capacitor;
 const NATIVE=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
 const plugin=n=>NATIVE?Cap.registerPlugin(n):null;
 const FS=plugin('Filesystem'),Share=plugin('Share'),BS=plugin('BarcodeScanner'),AppP=plugin('App');
-const DB_KEY='alscif-list-v3',KEY='alscif-scan-v3',PLACE_KEY='alscif-place';
+const DB_KEY='inv-list-v3',KEY='inv-scan-v3',PLACE_KEY='inv-place';
 const norm=v=>{const s=String(v??'').trim().replace(/\s+/g,'').toUpperCase();return /^\d+$/.test(s)?s.replace(/^0+(?=\d)/,''):s};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=()=>new Date().toISOString();
@@ -756,10 +757,17 @@ $('file').onchange=async e=>{
 const ACTIONS={
   scan:()=>{showPage('home');scrollTo(0,0);if(DB)toggleScan()},
   search:()=>{showPage('list');scrollTo(0,0);$('search').focus()},
+  defaut:async()=>{
+    const def=await loadDefault();if(!def){notice('Liste par défaut introuvable.');return}
+    if(DB===def){await dialog('<h2>Liste par défaut</h2><p>La liste par défaut est déjà utilisée.</p>',[['OK',0,'primary']]);return}
+    if(!await dialog(`<h2>Revenir à la liste par défaut ?</h2><p>La liste importée « ${esc(DB&&DB.name)} » sera remplacée par la liste intégrée (${def.rows.length} équipements). Les scans des mêmes codes sont gardés.</p>`,[['Annuler',0],['Remplacer',1,'primary']]))return;
+    try{await store.set(DB_KEY,null)}catch(e){}
+    DB=def;index();adoptExtras();await flush();tab='all';q='';$('search').value='';setChips();page='home';renderAll();scrollTo(0,0);show('ok','Liste par défaut chargée',`${items.length} équipements prêts à scanner`);
+  },
   import:()=>$('xfile').click(),
   template:()=>saveFile('modele-inventaire.xlsx',buildTemplate()),
   export:async()=>{if(!DB)return;await flush();saveFile(`resultat-${slug(DB.name)}_${stamp()}.xlsx`,buildResults())},
-  backup:async()=>{await flush();saveFile(`sauvegarde-${slug(DB&&DB.name)}_${stamp()}.json`,new Blob([JSON.stringify({app:'alscif-scan',v:3,list:DB&&DB.name,exported:iso(),...S})],{type:'application/json'}))},
+  backup:async()=>{await flush();saveFile(`sauvegarde-${slug(DB&&DB.name)}_${stamp()}.json`,new Blob([JSON.stringify({app:'inventaire-scan',v:3,list:DB&&DB.name,exported:iso(),...S})],{type:'application/json'}))},
   restore:()=>$('file').click(),
   reset:async()=>{
     if(!await dialog('<h2>Effacer les scans ?</h2><p>Tous les équipements repassent « non trouvés » et les codes hors liste sont supprimés. La liste reste. Faites « Sauvegarder » avant si besoin.</p>',[['Annuler',0],['Effacer',1,'primary']]))return;
@@ -774,10 +782,16 @@ if(NATIVE&&AppP){
   AppP.addListener('pause',()=>{flush();if(nScan)stopNative()});
 }
 
+/* ---------- built-in default list ---------- */
+let defP=null;
+function loadDefault(){return defP||(defP=new Promise(ok=>{const s=document.createElement('script');s.src='default-list.js';s.onload=()=>ok(window.DEFAULT_LIST||null);s.onerror=()=>{defP=null;ok(null)};document.head.appendChild(s)}))}
+// codes noted "hors liste" that are in the current list become "found"
+function adoptExtras(){S.extra=S.extra.filter(e=>{if(!byKey.has(e.code))return true;const s=it(e.code);if(!s.f){s.f=true;s.t=e.t;s.l=s.l||e.l;s.n=s.n||e.n;s.c=e.c}return false})}
+
 /* ---------- start ---------- */
 (async()=>{
   const [d,s]=await Promise.all([store.get(DB_KEY),store.get(KEY)]);
-  if(d&&Array.isArray(d.rows)&&Array.isArray(d.headers)&&d.map)DB=d;
+  if(d&&Array.isArray(d.rows)&&Array.isArray(d.headers)&&d.map)DB=d;else DB=await loadDefault();
   if(s&&s.items)S={items:s.items,extra:Array.isArray(s.extra)?s.extra:[]};
   index();renderAll();
   try{if(NATIVE)Cap.registerPlugin('SystemBars').setStyle({style:'DARK'})}catch(e){}

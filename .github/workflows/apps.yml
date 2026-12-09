@@ -48,19 +48,19 @@ jobs:
             BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks.p12"
             "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-            "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks.p12" --ks-type PKCS12 --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out "$OUT/Inventaire-ALSCIF.apk" "$RUNNER_TEMP/aligned.apk"
-            "$BT/apksigner" verify "$OUT/Inventaire-ALSCIF.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks.p12" --ks-type PKCS12 --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out "$OUT/Inventaire.apk" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" verify "$OUT/Inventaire.apk"
             rm -f "$RUNNER_TEMP/ks.p12"
           else
             echo "::warning::Pas de clé de signature : APK de test (debug)."
             ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk "$OUT/Inventaire-ALSCIF.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$OUT/Inventaire.apk"
           fi
           ls -la "$OUT"
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: ${{ runner.temp }}/out/Inventaire-ALSCIF.apk
+          path: ${{ runner.temp }}/out/Inventaire.apk
           retention-days: 30
 
   ios:
@@ -85,15 +85,15 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=2.1.${{ github.run_number }} | tail -n 40
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=2.2.${{ github.run_number }} | tail -n 40
           mkdir -p "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/out"
           cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && zip -qr "$RUNNER_TEMP/out/Inventaire-ALSCIF-non-signe.ipa" Payload)
+          (cd "$RUNNER_TEMP/ipa" && zip -qr "$RUNNER_TEMP/out/Inventaire-non-signe.ipa" Payload)
           ls -la "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@v4
         with:
           name: ios
-          path: ${{ runner.temp }}/out/Inventaire-ALSCIF-non-signe.ipa
+          path: ${{ runner.temp }}/out/Inventaire-non-signe.ipa
           retention-days: 30
 
   release:
@@ -110,11 +110,11 @@ jobs:
       - run: ls -la out
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.1.${{ github.run_number }}
-          name: Inventaire ALSCIF 2.1.${{ github.run_number }}
+          tag_name: v2.2.${{ github.run_number }}
+          name: Inventaire 2.2.${{ github.run_number }}
           make_latest: true
           files: out/*
           body: |
-            **Android** : téléchargez `Inventaire-ALSCIF.apk` depuis le téléphone et installez-le (autorisez « sources inconnues » si demandé).
-            **iPhone** : `Inventaire-ALSCIF-non-signe.ipa` s’installe avec Sideloadly et un identifiant Apple (voir le README).
-            La liste des équipements n’est pas incluse : importez votre fichier Excel dans l’application.
+            **Android** : téléchargez `Inventaire.apk` depuis le téléphone et installez-le (autorisez « sources inconnues » si demandé).
+            **iPhone** : `Inventaire-non-signe.ipa` s’installe avec Sideloadly et un identifiant Apple (voir le README).
+            La liste par défaut est intégrée par défaut. Vous pouvez importer un autre fichier Excel dans l’application.

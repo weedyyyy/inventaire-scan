@@ -1,11 +1,11 @@
-# Inventaire ALSCIF
+# Inventaire
 
 Application de contrôle physique des équipements : on scanne le code barre collé sur l’équipement, l’application dit s’il est dans la liste (avec son **N° de ligne** et sa **page** sur la feuille imprimée), et à la fin on exporte un fichier Excel avec le statut de chaque équipement.
 
 - **Android** et **iPhone** (application installée, fonctionne sans internet)
-- **Web** : https://weedyyyy.github.io/alscif-inventaire/ (même application dans le navigateur)
+- **Web** : https://weedyyyy.github.io/inventaire-scan/ (même application dans le navigateur)
 
-La liste des équipements n’est **pas** dans l’application : chaque utilisateur importe son propre fichier Excel. Rien n’est envoyé sur internet, les données restent sur le téléphone.
+La liste par défaut (123 équipements, fichier `www/default-list.js`) est intégrée par défaut : l’application est prête à scanner dès l’installation. On peut la remplacer en important un autre fichier Excel, et y revenir avec « Revenir à la liste par défaut ». Les scans ne sont pas envoyés sur internet, ils restent sur le téléphone.
 
 ## Utilisation
 
@@ -25,11 +25,11 @@ Plusieurs téléphones : chacun fait **Sauvegarder**, puis **Importer / fusionne
 Les applications sont construites automatiquement par GitHub Actions à chaque modification. Elles sont publiées dans **[Releases](../../releases/latest)**.
 
 ### Android
-Sur le téléphone, ouvrez la page Releases, téléchargez `Inventaire-ALSCIF.apk` et installez-le (autorisez l’installation depuis le navigateur si Android le demande).
+Sur le téléphone, ouvrez la page Releases, téléchargez `Inventaire.apk` et installez-le (autorisez l’installation depuis le navigateur si Android le demande).
 
 ### iPhone
 Apple n’autorise l’installation qu’avec une signature Apple :
-- **Sans compte payant** : installez `Inventaire-ALSCIF-non-signe.ipa` depuis un PC avec [Sideloadly](https://sideloadly.io) et un identifiant Apple gratuit. L’application doit être réinstallée tous les 7 jours.
+- **Sans compte payant** : installez `Inventaire-non-signe.ipa` depuis un PC avec [Sideloadly](https://sideloadly.io) et un identifiant Apple gratuit. L’application doit être réinstallée tous les 7 jours.
 - **Avec un compte Apple Developer (99 $/an)** : distribution par TestFlight, sans limite de 7 jours. Il faut alors ajouter le certificat et le profil de signature dans les secrets du dépôt.
 
 ## Développement
