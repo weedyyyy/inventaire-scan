@@ -71,7 +71,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx cap add ios --packagemanager CocoaPods
+      # pod install inside `cap add` fails until the iOS 15.5 minimum is set below; `cap sync` runs it again
+      - run: npx cap add ios --packagemanager CocoaPods || test -f ios/App/Podfile
       - name: App icon
         continue-on-error: true
         run: npx --yes @capacitor/assets generate --ios --iconBackgroundColor '#12324a' --iconBackgroundColorDark '#12324a' --splashBackgroundColor '#12324a' --splashBackgroundColorDark '#12324a'
