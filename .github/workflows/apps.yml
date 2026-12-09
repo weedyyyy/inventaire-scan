@@ -29,7 +29,7 @@ jobs:
       - run: npx cap add android
       - name: App icon
         continue-on-error: true
-        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#12324a' --iconBackgroundColorDark '#12324a' --splashBackgroundColor '#12324a' --splashBackgroundColorDark '#12324a'
+        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#111111' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#111111' --splashBackgroundColorDark '#111111'
       - run: bash scripts/configure-android.sh
         env:
           BUILD_NUMBER: ${{ github.run_number }}
@@ -75,7 +75,7 @@ jobs:
       - run: npx cap add ios --packagemanager CocoaPods || test -f ios/App/Podfile
       - name: App icon
         continue-on-error: true
-        run: npx --yes @capacitor/assets generate --ios --iconBackgroundColor '#12324a' --iconBackgroundColorDark '#12324a' --splashBackgroundColor '#12324a' --splashBackgroundColorDark '#12324a'
+        run: npx --yes @capacitor/assets generate --ios --iconBackgroundColor '#111111' --iconBackgroundColorDark '#111111' --splashBackgroundColor '#111111' --splashBackgroundColorDark '#111111'
       - run: bash scripts/configure-ios.sh
       - run: npx cap sync ios
       - name: Build (unsigned)
@@ -85,7 +85,7 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=2.0.${{ github.run_number }} | tail -n 40
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=2.1.${{ github.run_number }} | tail -n 40
           mkdir -p "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/out"
           cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qr "$RUNNER_TEMP/out/Inventaire-ALSCIF-non-signe.ipa" Payload)
@@ -110,8 +110,8 @@ jobs:
       - run: ls -la out
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: Inventaire ALSCIF 2.0.${{ github.run_number }}
+          tag_name: v2.1.${{ github.run_number }}
+          name: Inventaire ALSCIF 2.1.${{ github.run_number }}
           make_latest: true
           files: out/*
           body: |
